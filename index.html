@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mes Jeux">
+<meta name="theme-color" content="#14161c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Mes Jeux</title>
+<meta name="claude:search" content="Petite collection de trois jeux simples pour iPhone, jouables hors connexion : 2048, morpion contre l'ordinateur et démineur. Interface sombre adaptée au tactile, avec sauvegarde automatique des parties et des records. Ressemble à une appli de jeux de poche pour l'avion.">
+<style>@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
+<style>
+  :root{
+    --bg:#14161c; --card:#1e2129; --card2:#272b35; --txt:#eef0f4; --mut:#9aa1ae;
+    --acc:#f2a93b; --acc2:#4fb3a9; --red:#e0605a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",Roboto,sans-serif;
+    -webkit-user-select:none;user-select:none;overscroll-behavior:none}
+  body{padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+  .wrap{max-width:440px;margin:0 auto;padding:16px 0 24px}
+  h1{font-size:30px;margin:12px 0 4px;letter-spacing:-.5px}
+  .sub{color:var(--mut);margin:0 0 22px;font-size:15px}
+  .menu{display:grid;gap:12px}
+  .tile{display:flex;align-items:center;gap:14px;background:var(--card);border:0;color:var(--txt);
+    padding:16px;border-radius:18px;font:inherit;text-align:left;cursor:pointer}
+  .tile:active{transform:scale(.98)}
+  .ico{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-size:24px;font-weight:800;flex:none}
+  .tile b{display:block;font-size:18px}
+  .tile span{color:var(--mut);font-size:14px}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 14px}
+  .back{background:var(--card);border:0;color:var(--txt);font:inherit;font-size:16px;padding:10px 14px;border-radius:12px}
+  .bar h2{margin:0;font-size:22px}
+  .stats{display:flex;gap:8px;margin-bottom:14px}
+  .stat{flex:1;background:var(--card);border-radius:12px;padding:8px 10px;text-align:center}
+  .stat small{display:block;color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.6px}
+  .stat b{font-size:20px}
+  .btn{background:var(--acc);color:#1b1205;border:0;font:inherit;font-weight:700;font-size:16px;
+    padding:12px 16px;border-radius:12px;cursor:pointer}
+  .btn.ghost{background:var(--card2);color:var(--txt);font-weight:600}
+  .btn.on{background:var(--acc2);color:#062421}
+  .row{display:flex;gap:8px;margin-top:14px}
+  .row .btn{flex:1}
+  .msg{min-height:26px;text-align:center;font-weight:700;font-size:18px;margin-top:12px}
+  .hidden{display:none!important}
+
+  /* 2048 */
+  #g2048{position:relative;background:#2b2f3a;border-radius:14px;padding:8px;aspect-ratio:1;touch-action:none}
+  #g2048 .grid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr);gap:8px;height:100%}
+  #g2048 .c{border-radius:10px;background:#3a3f4c;display:grid;place-items:center;font-weight:800;
+    font-size:clamp(18px,7vw,32px);transition:background .1s}
+  #g2048 .c.pop{animation:pop .14s}
+  @keyframes pop{0%{transform:scale(.85)}100%{transform:scale(1)}}
+  .overlay{position:absolute;inset:0;border-radius:14px;background:rgba(20,22,28,.82);display:grid;
+    place-items:center;text-align:center;font-size:24px;font-weight:800}
+
+  /* Morpion */
+  #ttt{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;aspect-ratio:1}
+  #ttt button{background:var(--card);border:0;border-radius:16px;font-size:clamp(40px,16vw,72px);
+    font-weight:800;color:var(--txt);font-family:inherit}
+  #ttt button.x{color:var(--acc)} #ttt button.o{color:var(--acc2)}
+  #ttt button.win{background:#3b3420}
+
+  /* Démineur */
+  #mines{display:grid;gap:3px;touch-action:manipulation}
+  #mines button{aspect-ratio:1;border:0;border-radius:6px;background:#3a3f4c;color:var(--txt);
+    font:inherit;font-weight:800;font-size:clamp(14px,4.6vw,20px);padding:0}
+  #mines button.open{background:#262a33}
+  #mines button.boom{background:var(--red)}
+  .n1{color:#6cb6ff}.n2{color:#5fd38d}.n3{color:#ff7b72}.n4{color:#c297ff}
+  .n5{color:#ffa657}.n6{color:#56d4dd}.n7{color:#eee}.n8{color:#aaa}
+  .seg{display:flex;background:var(--card);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
+  .seg button{flex:1;border:0;background:transparent;color:var(--mut);font:inherit;font-weight:600;padding:8px;border-radius:9px}
+  .seg button.sel{background:var(--card2);color:var(--txt)}
+  .foot{color:var(--mut);font-size:13px;text-align:center;margin-top:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- MENU -->
+  <section id="menu">
+    <h1>Mes Jeux</h1>
+    <p class="sub">Tout marche sans connexion. Ta partie est gardée si tu quittes.</p>
+    <div class="menu">
+      <button class="tile" data-go="s2048"><div class="ico" style="background:#f2a93b;color:#1b1205">2048</div>
+        <div><b>2048</b><span>Glisse pour fusionner les tuiles</span></div></button>
+      <button class="tile" data-go="sttt"><div class="ico" style="background:#4fb3a9;color:#062421">✕○</div>
+        <div><b>Morpion</b><span>Contre l'ordinateur</span></div></button>
+      <button class="tile" data-go="smines"><div class="ico" style="background:#e0605a;color:#2a0b09">✹</div>
+        <div><b>Démineur</b><span>Trouve toutes les cases sûres</span></div></button>
+    </div>
+    <p class="foot" id="offline"></p>
+  </section>
+
+  <!-- 2048 -->
+  <section id="s2048" class="hidden">
+    <div class="bar"><button class="back" data-go="menu">‹ Jeux</button><h2>2048</h2><span style="width:70px"></span></div>
+    <div class="stats">
+      <div class="stat"><small>Score</small><b id="sc2048">0</b></div>
+      <div class="stat"><small>Record</small><b id="best2048">0</b></div>
+    </div>
+    <div id="g2048"><div class="grid"></div><div class="overlay hidden"></div></div>
+    <div class="row"><button class="btn ghost" id="undo2048">Annuler</button><button class="btn" id="new2048">Nouvelle partie</button></div>
+  </section>
+
+  <!-- MORPION -->
+  <section id="sttt" class="hidden">
+    <div class="bar"><button class="back" data-go="menu">‹ Jeux</button><h2>Morpion</h2><span style="width:70px"></span></div>
+    <div class="seg" id="tttLevel">
+      <button data-l="facile">Facile</button><button data-l="moyen">Moyen</button><button data-l="imbattable">Imbattable</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><small>Toi ✕</small><b id="tW">0</b></div>
+      <div class="stat"><small>Nuls</small><b id="tD">0</b></div>
+      <div class="stat"><small>Ordi ○</small><b id="tL">0</b></div>
+    </div>
+    <div id="ttt"></div>
+    <div class="msg" id="tttMsg"></div>
+    <div class="row"><button class="btn" id="newttt">Rejouer</button></div>
+  </section>
+
+  <!-- DÉMINEUR -->
+  <section id="smines" class="hidden">
+    <div class="bar"><button class="back" data-go="menu">‹ Jeux</button><h2>Démineur</h2><span style="width:70px"></span></div>
+    <div class="seg" id="mLevel">
+      <button data-l="0">Facile</button><button data-l="1">Moyen</button><button data-l="2">Difficile</button>
+    </div>
+    <div class="stats">
+      <div class="stat"><small>Mines</small><b id="mLeft">0</b></div>
+      <div class="stat"><small>Temps</small><b id="mTime">0</b></div>
+    </div>
+    <div id="mines"></div>
+    <div class="msg" id="mMsg"></div>
+    <div class="row"><button class="btn ghost" id="flagMode">🚩 Drapeau : non</button><button class="btn" id="newMines">Nouvelle partie</button></div>
+  </section>
+
+</div>
+<script>
+/* ---------- utilitaires ---------- */
+const $ = s => document.querySelector(s);
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('jeux.'+k); return v ? JSON.parse(v) : d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('jeux.'+k, JSON.stringify(v)); }catch(e){} }
+};
+function show(id){
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('hidden', s.id !== id));
+  store.set('screen', id);
+  if(id === 's2048') draw2048();
+  if(id === 'sttt') drawTTT();
+  if(id === 'smines') drawMines();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => show(b.dataset.go));
+
+/* =================== 2048 =================== */
+const COLORS = {2:'#eee4da',4:'#ede0c8',8:'#f2b179',16:'#f59563',32:'#f67c5f',64:'#f65e3b',
+  128:'#edcf72',256:'#edcc61',512:'#edc850',1024:'#edc53f',2048:'#edc22e'};
+let g = store.get('2048', null), prev2048 = null;
+function new2048(){ g = {b:Array(16).fill(0), s:0, won:false, over:false}; add2048(); add2048(); prev2048=null; save2048(); draw2048(); }
+function add2048(){ const e = g.b.map((v,i)=>v?-1:i).filter(i=>i>=0); if(!e.length) return -1;
+  const i = e[Math.random()*e.length|0]; g.b[i] = Math.random()<.9?2:4; return i; }
+function save2048(){ store.set('2048', g); const best = Math.max(store.get('best2048',0), g.s); store.set('best2048', best); }
+function line(a){ const f=a.filter(x=>x), r=[]; let gain=0;
+  for(let i=0;i<f.length;i++){ if(f[i]===f[i+1]){ r.push(f[i]*2); gain+=f[i]*2; i++; } else r.push(f[i]); }
+  while(r.length<4) r.push(0); return {r,gain}; }
+function move2048(dir){ // 0 gauche 1 droite 2 haut 3 bas
+  if(g.over) return;
+  const before = g.b.slice(), snap = JSON.parse(JSON.stringify(g)); let gain = 0;
+  for(let k=0;k<4;k++){
+    let idx = [0,1,2,3].map(j => dir<2 ? k*4+j : j*4+k);
+    if(dir===1||dir===3) idx.reverse();
+    const res = line(idx.map(i=>g.b[i])); gain += res.gain;
+    idx.forEach((i,j)=> g.b[i] = res.r[j]);
+  }
+  if(g.b.every((v,i)=>v===before[i])) return;
+  prev2048 = snap; g.s += gain;
+  const ni = add2048();
+  if(!g.won && g.b.includes(2048)) g.won = 'show';
+  if(!canMove()) g.over = true;
+  save2048(); draw2048(ni);
+}
+function canMove(){ if(g.b.includes(0)) return true;
+  for(let i=0;i<16;i++){ if(i%4<3 && g.b[i]===g.b[i+1]) return true; if(i<12 && g.b[i]===g.b[i+4]) return true; } return false; }
+function draw2048(ni){
+  if(!g) return new2048();
+  const grid = $('#g2048 .grid'); grid.innerHTML = '';
+  g.b.forEach((v,i)=>{ const c = document.createElement('div'); c.className='c'+(i===ni?' pop':'');
+    if(v){ c.textContent=v; c.style.background = COLORS[v]||'#3c3a32'; c.style.color = v<=4?'#776e65':'#fff';
+      if(v>=1024) c.style.fontSize='clamp(14px,5.5vw,26px)'; }
+    grid.appendChild(c); });
+  $('#sc2048').textContent = g.s; $('#best2048').textContent = Math.max(store.get('best2048',0), g.s);
+  const ov = $('#g2048 .overlay');
+  if(g.over){ ov.innerHTML='Partie terminée<br><small style="font-size:16px;font-weight:600">Score : '+g.s+'</small>'; ov.classList.remove('hidden'); }
+  else if(g.won==='show'){ ov.innerHTML='2048 ! Bravo 🎉<br><small style="font-size:16px;font-weight:600">Touche pour continuer</small>'; ov.classList.remove('hidden'); }
+  else ov.classList.add('hidden');
+}
+$('#g2048 .overlay').onclick = () => { if(g.won==='show'){ g.won=true; save2048(); draw2048(); } };
+$('#new2048').onclick = new2048;
+$('#undo2048').onclick = () => { if(prev2048){ g = prev2048; prev2048 = null; save2048(); draw2048(); } };
+(function(){ let sx, sy; const el = $('#g2048');
+  el.addEventListener('touchstart', e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; }, {passive:true});
+  el.addEventListener('touchmove', e=>e.preventDefault(), {passive:false});
+  el.addEventListener('touchend', e=>{ if(sx==null) return; const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
+    if(Math.max(Math.abs(dx),Math.abs(dy))<25) return; Math.abs(dx)>Math.abs(dy) ? move2048(dx>0?1:0) : move2048(dy>0?3:2); sx=null; });
+})();
+document.addEventListener('keydown', e=>{ if($('#s2048').classList.contains('hidden')) return;
+  const m={ArrowLeft:0,ArrowRight:1,ArrowUp:2,ArrowDown:3}[e.key]; if(m!=null){ e.preventDefault(); move2048(m);} });
+
+/* =================== MORPION =================== */
+const LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let t = store.get('ttt', null);
+if(!t) t = {b:Array(9).fill(''), level:'moyen', score:{w:0,d:0,l:0}, done:false, first:'X'};
+function winner(b){ for(const l of LINES){ const [a,c,d]=l; if(b[a]&&b[a]===b[c]&&b[a]===b[d]) return {p:b[a],l}; }
+  return b.every(x=>x)?{p:'nul'}:null; }
+function minimax(b, turn){ const w=winner(b); if(w) return w.p==='O'?10:w.p==='X'?-10:0;
+  let best = turn==='O'?-99:99;
+  for(let i=0;i<9;i++) if(!b[i]){ b[i]=turn; const v=minimax(b, turn==='O'?'X':'O'); b[i]='';
+    best = turn==='O'?Math.max(best,v):Math.min(best,v); }
+  return best; }
+function aiMove(){
+  const free = t.b.map((v,i)=>v?-1:i).filter(i=>i>=0); if(!free.length) return;
+  const rnd = t.level==='facile'?0.75 : t.level==='moyen'?0.3 : 0;
+  let pick;
+  if(Math.random()<rnd) pick = free[Math.random()*free.length|0];
+  else { let best=-99, opts=[]; for(const i of free){ t.b[i]='O'; const v=minimax(t.b,'X'); t.b[i]='';
+      if(v>best){best=v;opts=[i];} else if(v===best) opts.push(i); } pick = opts[Math.random()*opts.length|0]; }
+  t.b[pick]='O';
+}
+function endCheck(){ const w=winner(t.b); if(!w) return;
+  t.done=true; if(w.p==='X') t.score.w++; else if(w.p==='O') t.score.l++; else t.score.d++; t.win=w; }
+function playTTT(i){ if(t.done||t.b[i]) return; t.b[i]='X'; endCheck();
+  if(!t.done){ aiMove(); endCheck(); } store.set('ttt',t); drawTTT(); }
+function newTTT(){ t.b=Array(9).fill(''); t.done=false; t.win=null; t.first = t.first==='X'?'O':'X';
+  if(t.first==='O') aiMove(); store.set('ttt',t); drawTTT(); }
+function drawTTT(){
+  const box=$('#ttt'); box.innerHTML='';
+  t.b.forEach((v,i)=>{ const b=document.createElement('button'); b.textContent = v==='X'?'✕':v==='O'?'○':'';
+    b.className = v.toLowerCase() + (t.win&&t.win.l&&t.win.l.includes(i)?' win':''); b.onclick=()=>playTTT(i); box.appendChild(b); });
+  $('#tW').textContent=t.score.w; $('#tD').textContent=t.score.d; $('#tL').textContent=t.score.l;
+  $('#tttMsg').textContent = !t.done ? (t.b.every(x=>!x)?'À toi de jouer':'') : t.win.p==='X'?'Gagné ! 🎉':t.win.p==='O'?'L\'ordi gagne':'Match nul';
+  document.querySelectorAll('#tttLevel button').forEach(b=>b.classList.toggle('sel', b.dataset.l===t.level));
+}
+document.querySelectorAll('#tttLevel button').forEach(b=>b.onclick=()=>{ t.level=b.dataset.l; store.set('ttt',t); drawTTT(); });
+$('#newttt').onclick = newTTT;
+
+/* =================== DÉMINEUR =================== */
+const LEVELS=[{w:8,h:10,m:10},{w:9,h:12,m:20},{w:10,h:14,m:32}];
+let m = store.get('mines', null), flagMode=false, timer=null;
+function newMines(lv){ lv = lv ?? (m?m.lv:0); const L=LEVELS[lv];
+  m = {lv, w:L.w, h:L.h, n:L.m, mines:[], open:Array(L.w*L.h).fill(0), flag:Array(L.w*L.h).fill(0), started:false, over:false, won:false, t:0, boom:-1};
+  saveMines(); drawMines(); }
+function saveMines(){ store.set('mines', m); }
+function nb(i){ const x=i%m.w, y=i/m.w|0, r=[];
+  for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){ if(!dx&&!dy) continue; const nx=x+dx, ny=y+dy;
+    if(nx>=0&&ny>=0&&nx<m.w&&ny<m.h) r.push(ny*m.w+nx); } return r; }
+function place(safe){ const ban=new Set([safe,...nb(safe)]), all=[];
+  for(let i=0;i<m.w*m.h;i++) if(!ban.has(i)) all.push(i);
+  for(let k=all.length-1;k>0;k--){ const j=Math.random()*(k+1)|0; [all[k],all[j]]=[all[j],all[k]]; }
+  m.mines = all.slice(0,m.n); }
+function count(i){ return nb(i).filter(j=>m.mines.includes(j)).length; }
+function reveal(i){ const st=[i]; while(st.length){ const c=st.pop(); if(m.open[c]||m.flag[c]) continue; m.open[c]=1;
+  if(count(c)===0) nb(c).forEach(j=>{ if(!m.open[j]) st.push(j); }); } }
+function tapMine(i){
+  if(m.over) return;
+  if(flagMode && !m.open[i]){ m.flag[i]^=1; saveMines(); return drawMines(); }
+  if(m.flag[i]) return;
+  if(!m.started){ place(i); m.started=true; startTimer(); }
+  if(m.open[i]){ // ouverture rapide autour d'un chiffre
+    const f = nb(i).filter(j=>m.flag[j]).length;
+    if(f===count(i)) nb(i).forEach(j=>{ if(!m.flag[j]&&!m.open[j]){ if(m.mines.includes(j)) lose(j); else reveal(j);} });
+  } else if(m.mines.includes(i)) lose(i);
+  else reveal(i);
+  if(!m.over && m.open.filter(x=>x).length === m.w*m.h - m.n){ m.over=true; m.won=true; stopTimer();
+    const k='bestMines'+m.lv, b=store.get(k,null); if(b===null||m.t<b) store.set(k,m.t); }
+  saveMines(); drawMines();
+}
+function lose(i){ m.over=true; m.boom=i; stopTimer(); }
+function startTimer(){ stopTimer(); timer=setInterval(()=>{ m.t++; $('#mTime').textContent=m.t; if(m.t%5===0) saveMines(); },1000); }
+function stopTimer(){ if(timer) clearInterval(timer); timer=null; }
+function drawMines(){
+  if(!m) return newMines(0);
+  const box=$('#mines'); box.style.gridTemplateColumns=`repeat(${m.w},1fr)`; box.innerHTML='';
+  for(let i=0;i<m.w*m.h;i++){ const b=document.createElement('button'), isM=m.mines.includes(i);
+    if(m.open[i]){ b.classList.add('open'); const c=count(i); if(c){ b.textContent=c; b.classList.add('n'+c);} }
+    else if(m.over && isM){ b.textContent='✹'; if(i===m.boom) b.classList.add('boom'); }
+    else if(m.flag[i]) b.textContent='🚩';
+    b.onclick=()=>tapMine(i); box.appendChild(b); }
+  $('#mLeft').textContent = m.n - m.flag.filter(x=>x).length;
+  $('#mTime').textContent = m.t;
+  const best = store.get('bestMines'+m.lv,null);
+  $('#mMsg').textContent = m.won ? 'Gagné en '+m.t+' s ! 🎉' : m.over ? 'Boum ! Rejoue 💥' : (best!==null?'Record : '+best+' s':'');
+  document.querySelectorAll('#mLevel button').forEach(b=>b.classList.toggle('sel', +b.dataset.l===m.lv));
+  if(m.started && !m.over && !timer && !$('#smines').classList.contains('hidden')) startTimer();
+}
+document.querySelectorAll('#mLevel button').forEach(b=>b.onclick=()=>{ stopTimer(); newMines(+b.dataset.l); });
+$('#newMines').onclick=()=>{ stopTimer(); newMines(); };
+$('#flagMode').onclick=()=>{ flagMode=!flagMode; $('#flagMode').textContent='🚩 Drapeau : '+(flagMode?'oui':'non'); $('#flagMode').classList.toggle('on',flagMode); };
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{ if(b.dataset.go!=='smines') stopTimer(); }));
+
+/* ---------- démarrage + hors ligne ---------- */
+show(store.get('screen','menu'));
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  navigator.serviceWorker.register('sw.js').then(()=>{ $('#offline').textContent='✓ Prêt pour le mode avion'; }).catch(()=>{});
+}
+</script>
+</body>
+</html>
